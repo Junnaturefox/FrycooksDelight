@@ -1,0 +1,14 @@
+{
+  "type": "frycooks_delight:frying",
+  "ingredients": [
+    {
+      "item": "farmersdelight:chicken_cuts"
+    }
+  ],
+  "result": [
+    {
+      "count": 1,
+      "id": "frycooks_delight:fried_chicken_leg"
+    }
+  ]
+}

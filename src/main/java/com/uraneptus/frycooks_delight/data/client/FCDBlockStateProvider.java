@@ -5,66 +5,89 @@ import com.uraneptus.frycooks_delight.common.blocks.CanolaOilCauldronBlock;
 import com.uraneptus.frycooks_delight.core.registry.FCDBlocks;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.*;
-import net.minecraftforge.client.model.generators.*;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
-import java.util.function.Supplier;
+import static com.uraneptus.frycooks_delight.data.FCDDatagenUtil.GENERATED;
+import static com.uraneptus.frycooks_delight.data.FCDDatagenUtil.LAYER0;
+import static com.uraneptus.frycooks_delight.data.FCDDatagenUtil.fdBlockLocation;
+import static com.uraneptus.frycooks_delight.data.FCDDatagenUtil.modBlockLocation;
+import static com.uraneptus.frycooks_delight.data.FCDDatagenUtil.name;
+import static com.uraneptus.frycooks_delight.data.FCDDatagenUtil.vanillaBlockLocation;
 
-import static com.uraneptus.frycooks_delight.data.FCDDatagenUtil.*;
-
-@SuppressWarnings("SameParameterValue")
+/**
+ * Blockstates and block models. Everything here is a straightforward port of the 1.20.1 provider,
+ * with one fix: the canola stages now use {@code farmersdelight:block/template_crop_cross}, which is
+ * the name Farmer's Delight 1.3.x uses for the crop template ({@code block/crop_cross} no longer exists).
+ */
 public class FCDBlockStateProvider extends BlockStateProvider {
-    public FCDBlockStateProvider(PackOutput packOutput, ExistingFileHelper exFileHelper) {
-        super(packOutput, FrycooksDelight.MOD_ID, exFileHelper);
+    /** Farmer's Delight's cross-shaped crop template, renamed in FD 1.3.x. */
+    private static final ResourceLocation CROP_CROSS = fdBlockLocation("template_crop_cross");
+
+    public FCDBlockStateProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
+        super(output, FrycooksDelight.MOD_ID, existingFileHelper);
     }
 
     @Override
     protected void registerStatesAndModels() {
-        crateBlock(FCDBlocks.CANOLA_CRATE, "canola");
-        stageCropBlock(FCDBlocks.CANOLA_PLANT);
-        wildCropBlock(FCDBlocks.WILD_CANOLA);
-        canolaCauldronBlock(FCDBlocks.CANOLA_OIL_CAULDRON);
-        basicBlock(FCDBlocks.LARD_BLOCK);
+        crateBlock(FCDBlocks.CANOLA_CRATE.get(), "canola");
+        stageCropBlock(FCDBlocks.CANOLA_PLANT.get());
+        wildCropBlock(FCDBlocks.WILD_CANOLA.get());
+        canolaCauldronBlock(FCDBlocks.CANOLA_OIL_CAULDRON.get());
+        basicBlock(FCDBlocks.LARD_BLOCK.get());
     }
 
-    private void basicBlock(Supplier<? extends Block> block) {
-        simpleBlock(block.get());
-        this.simpleBlockItem(block.get(), new ModelFile.ExistingModelFile(blockTexture(block.get()), this.models().existingFileHelper));
+    /** Plain cube block that reuses its own block texture for the inventory model. */
+    private void basicBlock(Block block) {
+        simpleBlock(block);
+        simpleBlockItem(block, new ModelFile.ExistingModelFile(blockTexture(block), models().existingFileHelper));
     }
 
-    public void crateBlock(Supplier<? extends Block> block, String cropName) {
-        this.simpleBlock(block.get(), this.models().cubeBottomTop(
-                name(block.get()),
+    /** A crate: sides and top from the crop, bottom from Farmer's Delight's shared crate bottom. */
+    private void crateBlock(Block block, String cropName) {
+        simpleBlock(block, models().cubeBottomTop(
+                name(block),
                 modBlockLocation(cropName + "_crate_side"),
                 fdBlockLocation("crate_bottom"),
                 modBlockLocation(cropName + "_crate_top")));
 
-        this.simpleBlockItem(block.get(), new ModelFile.ExistingModelFile(blockTexture(block.get()), this.models().existingFileHelper));
+        simpleBlockItem(block, new ModelFile.ExistingModelFile(blockTexture(block), models().existingFileHelper));
     }
 
-    public void stageCropBlock(Supplier<? extends Block> block) {
-        getVariantBuilder(block.get()).forAllStates(blockstate -> {
-            int age = blockstate.getValue(CropBlock.AGE);
-            ModelFile file = models().withExistingParent(name(block.get()) + age, fdBlockLocation("crop_cross"))
+    /** One cross model per growth stage, cut out so the transparent pixels of the texture stay transparent. */
+    private void stageCropBlock(Block block) {
+        getVariantBuilder(block).forAllStates(state -> {
+            int age = state.getValue(CropBlock.AGE);
+            ModelFile model = models().withExistingParent(name(block) + age, CROP_CROSS)
                     .renderType("cutout")
-                    .texture("cross", modBlockLocation(name(block.get()) + age));
+                    .texture("cross", modBlockLocation(name(block) + age));
 
-            return ConfiguredModel.builder().modelFile(file).build();
+            return ConfiguredModel.builder().modelFile(model).build();
         });
     }
 
-    public void wildCropBlock(Supplier<? extends Block> block) {
-        this.simpleBlock(block.get(), this.models().cross(name(block.get()), modBlockLocation(name(block.get()))).renderType("cutout"));
-        itemModels().getBuilder(name(block.get())).parent(new ModelFile.UncheckedModelFile("item/generated"))
-                .texture("layer0", modBlockLocation(name(block.get())));
+    /** Wild crops are a flat cross block plus an item sprite taken from the same block texture. */
+    private void wildCropBlock(Block block) {
+        simpleBlock(block, models().cross(name(block), modBlockLocation(name(block))).renderType("cutout"));
+        itemModels().getBuilder(name(block))
+                .parent(new ModelFile.UncheckedModelFile(GENERATED))
+                .texture(LAYER0, modBlockLocation(name(block)));
     }
 
-    public void canolaCauldronBlock(Supplier<? extends Block> block) {
-        getVariantBuilder(block.get()).forAllStates(blockState -> {
-            int level = blockState.getValue(CanolaOilCauldronBlock.LEVEL);
-            int oil_stage = blockState.getValue(CanolaOilCauldronBlock.OIL_STAGE);
+    /**
+     * The frying cauldron: 9 oil stages times the 3 vanilla fill levels. Model names follow the
+     * original scheme ({@code canola_oil_cauldron_oil_stage_N_levelM} / {@code ..._full}); the full
+     * cauldron needs a resprited vanilla model, the other two levels reuse the vanilla templates.
+     */
+    private void canolaCauldronBlock(Block block) {
+        getVariantBuilder(block).forAllStates(state -> {
+            int level = state.getValue(CanolaOilCauldronBlock.LEVEL);
+            int oilStage = state.getValue(CanolaOilCauldronBlock.OIL_STAGE);
 
             String levelSuffix = switch (level) {
                 case 1 -> "_level1";
@@ -73,22 +96,27 @@ public class FCDBlockStateProvider extends BlockStateProvider {
                 default -> "";
             };
 
-            ResourceLocation templateLoc = level == 3 ? modBlockLocation("fcd_template_cauldron_full") : vanillaBlockLocation("template_cauldron" + levelSuffix);
-            String oilStageSuffix = "_oil_stage_" + oil_stage;
-            String modelName = name(block.get()) + oilStageSuffix + levelSuffix;
-            ResourceLocation cauldronLoc = vanillaBlockLocation(name(Blocks.CAULDRON));
-            ResourceLocation contentTexture = oil_stage == 9 ? modBlockLocation("lard_block") : modBlockLocation("canola_oil" + oil_stage);
+            ResourceLocation template = level == 3
+                    ? modBlockLocation("fcd_template_cauldron_full")
+                    : vanillaBlockLocation("template_cauldron" + levelSuffix);
+            String oilStageSuffix = "_oil_stage_" + oilStage;
+            String modelName = name(block) + oilStageSuffix + levelSuffix;
+            ResourceLocation cauldron = vanillaBlockLocation(name(Blocks.CAULDRON));
+            ResourceLocation content = oilStage == 9 ? modBlockLocation("lard_block") : modBlockLocation("canola_oil" + oilStage);
 
-            ModelFile file = models().withExistingParent(modelName, templateLoc)
-                    .texture("bottom", cauldronLoc + "_bottom")
-                    .texture("content", contentTexture)
-                    .texture("inside", cauldronLoc + "_inner")
-                    .texture("particle", cauldronLoc + "_side")
-                    .texture("side", cauldronLoc + "_side")
-                    .texture("top", cauldronLoc + "_top");
+            ModelFile model = models().withExistingParent(modelName, template)
+                    .texture("bottom", cauldron.withSuffix("_bottom"))
+                    .texture("content", content)
+                    .texture("inside", cauldron.withSuffix("_inner"))
+                    .texture("particle", cauldron.withSuffix("_side"))
+                    .texture("side", cauldron.withSuffix("_side"))
+                    .texture("top", cauldron.withSuffix("_top"));
 
-            return ConfiguredModel.builder().modelFile(file).build();
+            return ConfiguredModel.builder().modelFile(model).build();
         });
-        this.simpleBlockItem(block.get(), new ModelFile.ExistingModelFile(FrycooksDelight.modPrefix(ModelProvider.BLOCK_FOLDER + "/" + ForgeRegistries.BLOCKS.getKey(block.get()).getPath() + "_oil_stage_1_full"), this.models().existingFileHelper));
+
+        // The item points at the boiling, full cauldron so the inventory icon shows hot oil.
+        simpleBlockItem(block, new ModelFile.ExistingModelFile(
+                modBlockLocation(name(block) + "_oil_stage_1_full"), models().existingFileHelper));
     }
 }

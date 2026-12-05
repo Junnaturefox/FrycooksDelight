@@ -1,22 +1,30 @@
 package com.uraneptus.frycooks_delight.core.registry;
 
-import com.mojang.serialization.Codec;
 import com.uraneptus.frycooks_delight.FrycooksDelight;
 import com.uraneptus.frycooks_delight.client.OilBubbleOptions;
-import com.uraneptus.frycooks_delight.client.OilBubbleParticle;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class FCDParticleTypes {
-    public static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, FrycooksDelight.MOD_ID);
+    public static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, FrycooksDelight.MOD_ID);
 
-    public static final RegistryObject<ParticleType<OilBubbleOptions>> OIL_BUBBLE = PARTICLES.register("oil_bubble", () -> new ParticleType<>(false, OilBubbleOptions.DESERIALIZER) {
+    public static final DeferredHolder<ParticleType<?>, OilBubbleType> OIL_BUBBLE = PARTICLES.register("oil_bubble", OilBubbleType::new);
+
+    public static class OilBubbleType extends ParticleType<OilBubbleOptions> {
+        public OilBubbleType() {
+            super(false);
+        }
+
         @Override
-        public Codec<OilBubbleOptions> codec() {
+        public com.mojang.serialization.MapCodec<OilBubbleOptions> codec() {
             return OilBubbleOptions.CODEC;
         }
-    });
+
+        @Override
+        public net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, OilBubbleOptions> streamCodec() {
+            return OilBubbleOptions.STREAM_CODEC;
+        }
+    }
 }

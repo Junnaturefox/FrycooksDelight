@@ -1,0 +1,14 @@
+{
+  "type": "frycooks_delight:frying",
+  "ingredients": [
+    {
+      "item": "minecraft:potato"
+    }
+  ],
+  "result": [
+    {
+      "count": 1,
+      "id": "frycooks_delight:fried_potato"
+    }
+  ]
+}

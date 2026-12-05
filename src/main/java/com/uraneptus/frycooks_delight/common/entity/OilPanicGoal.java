@@ -1,61 +1,54 @@
 package com.uraneptus.frycooks_delight.common.entity;
 
 import com.uraneptus.frycooks_delight.core.registry.FCDMobEffects;
-import net.minecraft.core.BlockPos;
-import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
 import java.util.EnumSet;
 
+/**
+ * Panic goal for animals that are afraid of being oiled: they run to a random nearby position.
+ */
 public class OilPanicGoal extends Goal {
-    protected final PathfinderMob mob;
-    protected final double speedModifier;
-    protected double posX;
-    protected double posY;
-    protected double posZ;
+    private static final double SPEED_MODIFIER = 1.25D;
 
-    public OilPanicGoal(PathfinderMob pMob) {
-        this.mob = pMob;
-        this.speedModifier = 1.25D;
+    private final PathfinderMob mob;
+    private double targetX;
+    private double targetY;
+    private double targetZ;
+
+    public OilPanicGoal(PathfinderMob mob) {
+        this.mob = mob;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 
     @Override
     public boolean canUse() {
-        if (this.mob.hasEffect(FCDMobEffects.OILED.get())) {
-            return this.findRandomPosition();
-        }
-        return false;
+        return this.mob.hasEffect(FCDMobEffects.OILED) && this.findRandomPosition();
     }
 
     @Override
     public boolean canContinueToUse() {
-        if (this.mob.hasEffect(FCDMobEffects.OILED.get())) {
-            return this.findRandomPosition();
-        }
-        return false;
+        // Keep running while the mob is still oiled and still has somewhere to go; re-rolling a random
+        // destination every tick would make the mob jitter in place.
+        return this.mob.hasEffect(FCDMobEffects.OILED) && !this.mob.getNavigation().isDone();
     }
 
-    protected boolean findRandomPosition() {
-        Vec3 vec3 = DefaultRandomPos.getPos(this.mob, 10, 5);
-        if (vec3 == null) {
+    private boolean findRandomPosition() {
+        Vec3 pos = DefaultRandomPos.getPos(this.mob, 10, 5);
+        if (pos == null) {
             return false;
-        } else {
-            this.posX = vec3.x;
-            this.posY = vec3.y;
-            this.posZ = vec3.z;
-            return true;
         }
+        this.targetX = pos.x;
+        this.targetY = pos.y;
+        this.targetZ = pos.z;
+        return true;
     }
 
     @Override
     public void start() {
-        this.mob.getNavigation().moveTo(this.posX, this.posY, this.posZ, this.speedModifier);
+        this.mob.getNavigation().moveTo(this.targetX, this.targetY, this.targetZ, SPEED_MODIFIER);
     }
 }

@@ -1,24 +1,25 @@
 package com.uraneptus.frycooks_delight.client;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.*;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.particle.TextureSheetParticle;
 
 public class OilBubbleParticle extends TextureSheetParticle {
     private final SpriteSet animatedSprite;
 
-    protected OilBubbleParticle(SpriteSet animatedSprite, OilBubbleOptions options, ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
-        super(pLevel, pX, pY, pZ);
+    protected OilBubbleParticle(SpriteSet animatedSprite, OilBubbleOptions options, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        super(level, x, y, z);
         this.animatedSprite = animatedSprite;
         this.quadSize *= this.random.nextFloat() * 0.2F + 0.2F;
         this.setSize(0.04F, 0.04F);
         this.rCol = options.getColor().x();
         this.gCol = options.getColor().y();
         this.bCol = options.getColor().z();
-        this.xd = pXSpeed;
-        this.yd = pYSpeed;
-        this.zd = pZSpeed;
+        this.xd = xSpeed;
+        this.yd = ySpeed;
+        this.zd = zSpeed;
         this.lifetime = 10;
         this.setSpriteFromAge(animatedSprite);
     }
@@ -42,17 +43,16 @@ public class OilBubbleParticle extends TextureSheetParticle {
         return ParticleRenderType.PARTICLE_SHEET_LIT;
     }
 
-    @OnlyIn(Dist.CLIENT)
     public static class Provider implements ParticleProvider<OilBubbleOptions> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet pSprites) {
-            this.sprites = pSprites;
+        public Provider(SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         @Override
-        public Particle createParticle(OilBubbleOptions pType, ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
-            return new OilBubbleParticle(this.sprites, pType, pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed);
+        public OilBubbleParticle createParticle(OilBubbleOptions options, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+            return new OilBubbleParticle(this.sprites, options, level, x, y, z, xSpeed, ySpeed, zSpeed);
         }
     }
 }

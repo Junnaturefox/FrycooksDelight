@@ -11,29 +11,37 @@ import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.tag.ModTags;
 
 import java.util.concurrent.CompletableFuture;
 
-@SuppressWarnings("unchecked")
+/**
+ * Item tags. The 1.20.1 {@code forge:seeds/*} and {@code forge:crops/*} tags are the conventional
+ * {@code c:seeds/*} / {@code c:crops/*} tags in 1.21, exposed through {@link FCDItemTags}.
+ */
+@SuppressWarnings("unchecked") // TagAppender#addTags takes a generic vararg of tag keys
 public class FCDItemTagsProvider extends ItemTagsProvider {
 
-    public FCDItemTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> pProvider, CompletableFuture<TagsProvider.TagLookup<Block>> blockProvider, @Nullable ExistingFileHelper existingFileHelper) {
-        super(packOutput, pProvider, blockProvider, FrycooksDelight.MOD_ID, existingFileHelper);
+    public FCDItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, CompletableFuture<TagsProvider.TagLookup<Block>> blockTags, @Nullable ExistingFileHelper existingFileHelper) {
+        super(output, lookupProvider, blockTags, FrycooksDelight.MOD_ID, existingFileHelper);
     }
 
     @Override
-    protected void addTags(HolderLookup.Provider pProvider) {
+    protected void addTags(HolderLookup.Provider provider) {
         tag(FCDItemTags.CANOLA_SEEDS).add(FCDItems.CANOLA_SEEDS.get());
         tag(Tags.Items.SEEDS).addTag(FCDItemTags.CANOLA_SEEDS);
         tag(FCDItemTags.CANOLA_CROPS).add(FCDItems.CANOLA.get());
         tag(Tags.Items.CROPS).addTag(FCDItemTags.CANOLA_CROPS);
         tag(ItemTags.SMALL_FLOWERS).add(FCDBlocks.WILD_CANOLA.get().asItem(), FCDBlocks.CANOLA_PLANT.get().asItem());
-        tag(ModTags.WILD_CROPS_ITEM).add(FCDBlocks.WILD_CANOLA.get().asItem());
+        tag(ModTags.Items.WILD_CROPS).add(FCDBlocks.WILD_CANOLA.get().asItem());
+
+        // Frying oils. This tag is what the cauldrons accept, so other mods can drop their own oil in by
+        // adding it here (#frycooks_delight:oils); our own oil is the default member.
+        tag(FCDItemTags.OILS).add(FCDItems.CANOLA_OIL.get());
 
         tag(FCDItemTags.IS_FRIED).add(
                 FCDItems.FRIED_POTATO.get(),
@@ -62,6 +70,8 @@ public class FCDItemTagsProvider extends ItemTagsProvider {
                 Items.SNOWBALL
         );
 
+        // Everything that a hot cauldron turns into a burnt morsel instead of fried food. The tag
+        // references at the end pull in whole categories (eggs, dyes, wild crops, wart blocks).
         tag(FCDItemTags.BURNS_TO_MORSEL).add(
                 Items.MUSHROOM_STEM,
                 Items.BROWN_MUSHROOM,
@@ -117,7 +127,7 @@ public class FCDItemTagsProvider extends ItemTagsProvider {
                 Items.HONEYCOMB,
                 Items.INK_SAC,
                 Items.GLOW_INK_SAC,
-                Items.SCUTE,
+                Items.TURTLE_SCUTE,
                 Items.SLIME_BALL,
                 Items.CLAY_BALL,
                 Items.FERMENTED_SPIDER_EYE,
@@ -132,47 +142,49 @@ public class FCDItemTagsProvider extends ItemTagsProvider {
                 ModItems.STRAW.get(),
                 ModItems.TREE_BARK.get(),
                 ModItems.CANVAS.get()
-        ).addTags(Tags.Items.EGGS, Tags.Items.DYES, ModTags.WILD_CROPS_ITEM, ItemTags.WART_BLOCKS);
+        ).addTags(Tags.Items.EGGS, Tags.Items.DYES, ModTags.Items.WILD_CROPS, ItemTags.WART_BLOCKS);
 
+        // Everything a hot cauldron destroys without leaving anything behind.
         tag(FCDItemTags.OIL_DESTROYS).add(
-            Items.MOSS_BLOCK,
-            Items.MOSS_CARPET,
-            Items.GRASS,
-            Items.TALL_GRASS,
-            Items.FERN,
-            Items.LARGE_FERN,
-            Items.DEAD_BUSH,
-            Items.SPORE_BLOSSOM,
-            Items.BAMBOO,
-            Items.CRIMSON_ROOTS,
-            Items.WARPED_ROOTS,
-            Items.NETHER_SPROUTS,
-            Items.WEEPING_VINES,
-            Items.TWISTING_VINES,
-            Items.VINE,
-            Items.BIG_DRIPLEAF,
-            Items.SMALL_DRIPLEAF,
-            Items.GLOW_LICHEN,
-            Items.HANGING_ROOTS,
-            Items.FROGSPAWN,
-            Items.LILY_PAD,
-            Items.SEAGRASS,
-            Items.SCULK_VEIN,
-            Items.COBWEB,
-            Items.STRING,
-            Items.NAME_TAG,
-            Items.MAP,
-            Items.FILLED_MAP,
-            Items.FEATHER,
-            Items.PAPER,
-            Items.SUGAR,
-            ModItems.SAFETY_NET.get(),
-            ModItems.CANVAS_RUG.get(),
-            ModItems.ROPE.get(),
-            ModItems.SANDY_SHRUB.get(),
-            FCDItems.LARD.get(),
-            FCDBlocks.LARD_BLOCK.get().asItem()
-        ).addTags(ItemTags.LEAVES,
+                Items.MOSS_BLOCK,
+                Items.MOSS_CARPET,
+                Items.SHORT_GRASS,
+                Items.TALL_GRASS,
+                Items.FERN,
+                Items.LARGE_FERN,
+                Items.DEAD_BUSH,
+                Items.SPORE_BLOSSOM,
+                Items.BAMBOO,
+                Items.CRIMSON_ROOTS,
+                Items.WARPED_ROOTS,
+                Items.NETHER_SPROUTS,
+                Items.WEEPING_VINES,
+                Items.TWISTING_VINES,
+                Items.VINE,
+                Items.BIG_DRIPLEAF,
+                Items.SMALL_DRIPLEAF,
+                Items.GLOW_LICHEN,
+                Items.HANGING_ROOTS,
+                Items.FROGSPAWN,
+                Items.LILY_PAD,
+                Items.SEAGRASS,
+                Items.SCULK_VEIN,
+                Items.COBWEB,
+                Items.STRING,
+                Items.NAME_TAG,
+                Items.MAP,
+                Items.FILLED_MAP,
+                Items.FEATHER,
+                Items.PAPER,
+                Items.SUGAR,
+                ModItems.SAFETY_NET.get(),
+                ModItems.CANVAS_RUG.get(),
+                ModItems.ROPE.get(),
+                ModItems.SANDY_SHRUB.get(),
+                FCDItems.LARD.get(),
+                FCDBlocks.LARD_BLOCK.get().asItem()
+        ).addTags(
+                ItemTags.LEAVES,
                 ItemTags.SAPLINGS,
                 ItemTags.FLOWERS,
                 ItemTags.TALL_FLOWERS,

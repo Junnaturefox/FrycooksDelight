@@ -1,0 +1,38 @@
+# 1.21.1 (NeoForge 21.1.x): modLoader / loaderVersion are mandatory, license is required.
+# Placeholders are expanded by processResources from gradle.properties.
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+issueTrackerURL="https://github.com/Junnaturefox/FrycooksDelight/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="Frycook's Delight"
+authors="${mod_authors}"
+credits="${mod_credits}"
+displayURL="${mod_github}"
+description='''
+${mod_description}
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="${neo_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="farmersdelight"
+    type="required"
+    versionRange="[1.3,2)"
+    ordering="BEFORE"
+    side="BOTH"

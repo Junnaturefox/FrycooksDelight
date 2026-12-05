@@ -1,48 +1,43 @@
 package com.uraneptus.frycooks_delight.data.server.recipe;
 
 import com.google.common.collect.Lists;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import com.uraneptus.frycooks_delight.FrycooksDelight;
-import com.uraneptus.frycooks_delight.core.registry.FCDRecipes;
-import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.data.recipes.FinishedRecipe;
-import net.minecraft.data.recipes.RecipeCategory;
+import com.uraneptus.frycooks_delight.common.recipe.FryingRecipe;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.registries.ForgeRegistries;
-import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 
-@SuppressWarnings({"unused", "deprecation"})
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
+/**
+ * Builds {@code frycooks_delight:frying} recipes.
+ * <p>
+ * Since 1.21.1 recipes are codec based, so this builder no longer writes JSON itself: it accumulates
+ * the ingredients/results and hands a ready {@link FryingRecipe} to the {@link RecipeOutput}, which
+ * serializes it through the recipe's own codec (results become {@code {"id": ..., "count": n}}).
+ */
+@SuppressWarnings({"unused", "UnusedReturnValue"})
 public class FryingRecipeBuilder {
     private final List<Ingredient> ingredients = Lists.newArrayList();
     private final List<ItemStack> results = new ArrayList<>();
-    private final RecipeSerializer<?> serializer;
     private String recipeGroup;
 
-    private FryingRecipeBuilder(Item primaryItem, int count, RecipeSerializer<?> serializer) {
+    private FryingRecipeBuilder(ItemLike primaryItem, int count) {
         this.results.add(0, new ItemStack(primaryItem, count));
-        this.serializer = serializer;
     }
 
-    public static FryingRecipeBuilder frying(Item primaryItem) {
+    public static FryingRecipeBuilder frying(ItemLike primaryItem) {
         return frying(primaryItem, 1);
     }
 
-    public static FryingRecipeBuilder frying(Item primaryItem, int count) {
-        return new FryingRecipeBuilder(primaryItem, count, FCDRecipes.FRYING_SERIALIZER.get());
+    public static FryingRecipeBuilder frying(ItemLike primaryItem, int count) {
+        return new FryingRecipeBuilder(primaryItem, count);
     }
 
     public FryingRecipeBuilder extraResult(ItemLike item) {
@@ -54,108 +49,49 @@ public class FryingRecipeBuilder {
         return this;
     }
 
-    public FryingRecipeBuilder requires(TagKey<Item> pTag) {
-        return this.requires(Ingredient.of(pTag));
+    public FryingRecipeBuilder requires(TagKey<Item> tag) {
+        return this.requires(Ingredient.of(tag));
     }
 
-    public FryingRecipeBuilder requires(ItemLike pItem) {
-        return this.requires(pItem, 1);
+    public FryingRecipeBuilder requires(ItemLike item) {
+        return this.requires(item, 1);
     }
 
-    public FryingRecipeBuilder requires(ItemLike pItem, int pQuantity) {
-        for(int i = 0; i < pQuantity; ++i) {
-            this.requires(Ingredient.of(pItem));
+    public FryingRecipeBuilder requires(ItemLike item, int quantity) {
+        for (int i = 0; i < quantity; ++i) {
+            this.requires(Ingredient.of(item));
         }
         return this;
     }
 
-    public FryingRecipeBuilder requires(Ingredient pIngredient) {
-        return this.requires(pIngredient, 1);
+    public FryingRecipeBuilder requires(Ingredient ingredient) {
+        return this.requires(ingredient, 1);
     }
 
-    public FryingRecipeBuilder requires(Ingredient pIngredient, int pQuantity) {
-        for(int i = 0; i < pQuantity; ++i) {
-            this.ingredients.add(pIngredient);
+    public FryingRecipeBuilder requires(Ingredient ingredient, int quantity) {
+        for (int i = 0; i < quantity; ++i) {
+            this.ingredients.add(ingredient);
         }
         return this;
     }
 
-    public FryingRecipeBuilder group(String pGroupName) {
-        this.recipeGroup = pGroupName;
+    public FryingRecipeBuilder group(String groupName) {
+        this.recipeGroup = groupName;
         return this;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer) {
-        save(consumer, "");
+    public void save(RecipeOutput recipeOutput) {
+        save(recipeOutput, "");
     }
 
-    public void save(Consumer<FinishedRecipe> consumer, String suffix) {
-        ResourceLocation resultLocation = ForgeRegistries.ITEMS.getKey(this.results.get(0).getItem());
-        if (resultLocation != null) {
-            consumer.accept(new FryingRecipeBuilder.Result(FrycooksDelight.modPrefix("frying/" + resultLocation.getPath() + suffix), this.serializer, this.recipeGroup == null ? "" : this.recipeGroup, this.ingredients, this.results));
-        }
-    }
-
-    public static class Result implements FinishedRecipe {
-        private final ResourceLocation id;
-        private final RecipeSerializer<?> serializer;
-        private final String group;
-        private final List<Ingredient> ingredients;
-        private final List<ItemStack> results;
-
-        public Result(ResourceLocation pId, RecipeSerializer<?> serializer, String pGroup, List<Ingredient> pIngredients, List<ItemStack> pResults) {
-            this.id = pId;
-            this.serializer = serializer;
-            this.group = pGroup;
-            this.ingredients = pIngredients;
-            this.results = pResults;
-        }
-
-        @Override
-        public void serializeRecipeData(JsonObject pJson) {
-            if (!this.group.isEmpty()) {
-                pJson.addProperty("group", this.group);
-            }
-
-            JsonArray jsonarray = new JsonArray();
-            for(Ingredient ingredient : this.ingredients) {
-                jsonarray.add(ingredient.toJson());
-            }
-            pJson.add("ingredients", jsonarray);
-
-            JsonArray resultsArray = new JsonArray();
-            for (ItemStack stack : this.results) {
-                JsonObject obj = new JsonObject();
-                obj.addProperty("item", ForgeRegistries.ITEMS.getKey(stack.getItem()).toString());
-                if (stack.getCount() > 1) {
-                    obj.addProperty("count", stack.getCount());
-                }
-                resultsArray.add(obj);
-            }
-            pJson.add("result", resultsArray);
-
-        }
-
-        @Override
-        public ResourceLocation getId() {
-            return this.id;
-        }
-
-        @Override
-        public RecipeSerializer<?> getType() {
-            return this.serializer;
-        }
-
-        @Nullable
-        @Override
-        public JsonObject serializeAdvancement() {
-            return null;
-        }
-
-        @Nullable
-        @Override
-        public ResourceLocation getAdvancementId() {
-            return null;
-        }
+    /**
+     * @param suffix appended to the result's path, so a second recipe for the same result needs one
+     *               (e.g. {@code "_from_chicken_cuts"}).
+     */
+    public void save(RecipeOutput recipeOutput, String suffix) {
+        ResourceLocation resultLocation = BuiltInRegistries.ITEM.getKey(this.results.get(0).getItem());
+        ResourceLocation id = FrycooksDelight.modPrefix("frying/" + resultLocation.getPath() + suffix);
+        FryingRecipe recipe = new FryingRecipe(this.recipeGroup == null ? "" : this.recipeGroup, this.ingredients, this.results);
+        recipeOutput.accept(id, recipe, null);
     }
 }

@@ -1,0 +1,13 @@
+{
+  "values": {
+    "frycooks_delight:canola": {
+      "chance": 0.65
+    },
+    "frycooks_delight:canola_seeds": {
+      "chance": 0.3
+    },
+    "frycooks_delight:wild_canola": {
+      "chance": 0.65
+    }
+  }
+}

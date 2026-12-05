@@ -16,17 +16,22 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
-import org.jetbrains.annotations.NotNull;
 
 public class FryingRecipeCategory implements IRecipeCategory<FryingRecipe> {
+    private static final int WIDTH = 54;
+    private static final int HEIGHT = 60;
+
     private final IDrawable background;
     private final IDrawable icon;
 
     public FryingRecipeCategory(IGuiHelper helper) {
-        background = helper.createDrawable(FrycooksDelight.modPrefix("textures/gui/jei_frying.png"), 0, 0, 54, 60);
-        icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(FCDBlocks.CANOLA_OIL_CAULDRON.get()));
+        this.background = helper.createDrawable(FrycooksDelight.modPrefix("textures/gui/jei_frying.png"), 0, 0, WIDTH, HEIGHT);
+        this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(FCDBlocks.CANOLA_OIL_CAULDRON.get()));
+    }
+
+    @Override
+    public RecipeType<FryingRecipe> getRecipeType() {
+        return JEIPlugin.JEI_FRYING_RECIPE_TYPE;
     }
 
     @Override
@@ -45,19 +50,13 @@ public class FryingRecipeCategory implements IRecipeCategory<FryingRecipe> {
     }
 
     @Override
-    public @NotNull RecipeType<FryingRecipe> getRecipeType() {
-        return JEIPlugin.JEI_FRYING_RECIPE_TYPE;
-    }
-
-    @Override
-    public void setRecipe(IRecipeLayoutBuilder layout, FryingRecipe fryingRecipe, IFocusGroup ingredients) {
-        layout.addSlot(RecipeIngredientRole.INPUT, 1, 1).addIngredients(fryingRecipe.getIngredients().iterator().next());
-        layout.addSlot(RecipeIngredientRole.OUTPUT, 37, 24).addItemStacks(fryingRecipe.getResults());
+    public void setRecipe(IRecipeLayoutBuilder layout, FryingRecipe recipe, IFocusGroup focuses) {
+        layout.addSlot(RecipeIngredientRole.INPUT, 1, 1).addIngredients(recipe.getPrimaryIngredient());
+        layout.addSlot(RecipeIngredientRole.OUTPUT, 37, 24).addItemStacks(recipe.getResults());
     }
 
     @Override
     public void draw(FryingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
         guiGraphics.renderItem(new ItemStack(FCDBlocks.CANOLA_OIL_CAULDRON.get()), 0, 23);
     }
-
 }

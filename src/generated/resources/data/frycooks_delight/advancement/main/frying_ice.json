@@ -1,0 +1,26 @@
+{
+  "parent": "farmersdelight:main/root",
+  "criteria": {
+    "frying_ice": {
+      "trigger": "frycooks_delight:frying_ice"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.farmersdelight.frying_ice.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "frycooks_delight:hot_grease_bucket"
+    },
+    "title": {
+      "translate": "advancements.farmersdelight.frying_ice.title"
+    }
+  },
+  "requirements": [
+    [
+      "frying_ice"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

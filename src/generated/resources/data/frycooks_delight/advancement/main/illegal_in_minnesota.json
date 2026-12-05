@@ -1,0 +1,26 @@
+{
+  "parent": "farmersdelight:main/root",
+  "criteria": {
+    "oiled_pig": {
+      "trigger": "frycooks_delight:oiled_pig"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.farmersdelight.illegal_in_minnesota.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "frycooks_delight:canola_oil"
+    },
+    "title": {
+      "translate": "advancements.farmersdelight.illegal_in_minnesota.title"
+    }
+  },
+  "requirements": [
+    [
+      "oiled_pig"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

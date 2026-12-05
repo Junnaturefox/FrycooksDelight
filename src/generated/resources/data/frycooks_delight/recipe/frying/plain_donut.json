@@ -1,0 +1,14 @@
+{
+  "type": "frycooks_delight:frying",
+  "ingredients": [
+    {
+      "item": "farmersdelight:wheat_dough"
+    }
+  ],
+  "result": [
+    {
+      "count": 1,
+      "id": "frycooks_delight:plain_donut"
+    }
+  ]
+}

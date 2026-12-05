@@ -1,0 +1,33 @@
+{
+  "parent": "farmersdelight:main/root",
+  "criteria": {
+    "first_fry": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#frycooks_delight:is_fried"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.farmersdelight.first_fry.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "frycooks_delight:fried_potato"
+    },
+    "title": {
+      "translate": "advancements.farmersdelight.first_fry.title"
+    }
+  },
+  "requirements": [
+    [
+      "first_fry"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

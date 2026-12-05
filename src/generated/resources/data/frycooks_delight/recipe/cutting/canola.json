@@ -1,0 +1,25 @@
+{
+  "type": "farmersdelight:cutting",
+  "ingredients": [
+    {
+      "item": "frycooks_delight:canola"
+    }
+  ],
+  "result": [
+    {
+      "item": {
+        "count": 2,
+        "id": "frycooks_delight:canola_seeds"
+      }
+    },
+    {
+      "item": {
+        "count": 1,
+        "id": "minecraft:yellow_dye"
+      }
+    }
+  ],
+  "tool": {
+    "tag": "c:tools/knife"
+  }
+}

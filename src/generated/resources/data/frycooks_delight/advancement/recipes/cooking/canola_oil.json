@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_canola_seeds": {
+      "conditions": {
+        "items": [
+          {
+            "items": "frycooks_delight:canola_seeds"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "frycooks_delight:cooking/canola_oil"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_canola_seeds"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frycooks_delight:cooking/canola_oil"
+    ]
+  }
+}

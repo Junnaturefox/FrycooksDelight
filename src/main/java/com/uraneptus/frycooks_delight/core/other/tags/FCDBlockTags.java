@@ -7,5 +7,4 @@ import net.minecraft.world.level.block.Block;
 
 public class FCDBlockTags {
     public static final TagKey<Block> FRY_HEAT_SOURCES = TagKey.create(Registries.BLOCK, FrycooksDelight.modPrefix("fry_heat_sources"));
-
 }

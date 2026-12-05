@@ -6,19 +6,19 @@ import com.uraneptus.frycooks_delight.core.registry.FCDFluids;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.FluidTagsProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
 public class FCDFluidTagsProvider extends FluidTagsProvider {
 
-    public FCDFluidTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture, @Nullable ExistingFileHelper existingFileHelper) {
-        super(packOutput, completableFuture, FrycooksDelight.MOD_ID, existingFileHelper);
+    public FCDFluidTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
+        super(output, lookupProvider, FrycooksDelight.MOD_ID, existingFileHelper);
     }
 
     @Override
-    public void addTags(HolderLookup.Provider lookupProvider) {
+    protected void addTags(HolderLookup.Provider provider) {
         tag(FCDFluidTags.HOT_GREASE_FLUID).add(FCDFluids.HOT_GREASE_FLOWING.get(), FCDFluids.HOT_GREASE_SOURCE.get());
     }
 }
